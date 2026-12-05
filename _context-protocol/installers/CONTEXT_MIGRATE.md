@@ -6,7 +6,8 @@ subject:
 
 # Context Workspace - Migrate / Update (existing folder)
 
-> Protocol version: 8.7 (every answer that surfaced something durable ends
+> Protocol version: 8.8 (harness roles and `ws_reach`; profile
+> `claude-projects`). 8.7 (every answer that surfaced something durable ends
 > with a record line). 8.6 (deliverables are filed in the workspace; a chat
 > attachment is only a copy). 8.5 (no pasted project-instructions block: Claude Cowork reads
 > the CLAUDE.md portal, and workspace narrowing rules live in CONTEXT.md). 8.4
@@ -70,7 +71,7 @@ This is the single source of truth for what "latest" means and what each version
 introduced. Step 1 reads it to compute the exact gap. Keep it in sync with the
 `Guide version:` stamp in the `<guide_content>` block below.
 
-- LATEST_VERSION: **8.7**
+- LATEST_VERSION: **8.8**
 - Format: MAJOR.MINOR. A bare integer stamp `N` means `N.0`.
   - MAJOR bump = a breaking change to the contract, not automatically a rebuild.
     Read that version's Reconcile cell before choosing a path. Only 3 -> 4 was a
@@ -124,6 +125,7 @@ moving TO that version from the one before it:
 | 8.5 | MINOR | No pasted instruction block. Claude Cowork injects the connected folder's CLAUDE.md portal as the project's instructions every session (measured 2026-10-25 and observed 2026-11-25 on cloud Cowork), so the block the installers printed for Cowork since 5.0 only repeated what the portal already says. `claude-cowork` gets `bootstrap_block: no`; `chat-upload` keeps `yes`, it has no file entry and cannot install. The two things only the block carried move into CONTEXT.md: workspace-specific narrowing rules (approval gates, role gates, tier-1 bans; the block's item 4) become its last item "Workspace rules", and in a public/private split each CONTEXT.md names its sibling and which side holds sensitive content. Adopted 2026-11-25 at the user's request (임한솔) | Replace the entry canon's preamble sentence about the pasted block with the `<context_md>` 8.5 wording, and extend item 8's narrowing-rule sentence the same way, in the canon's own language when it is not English. Refresh `_context-protocol/CONTEXT_GUIDE.md` from `<guide_content>` (stamp, §8 step 3) and `_context-protocol/harnesses/` from `<harness_profiles>` (`agent-harness.md` contract row, `claude-cowork.md`). Then, on Claude Cowork, read the project instructions this session received: if they hold the context-protocol bootstrap block with rules beyond the pointer items (an item 4, or rules appended after them), carry those rules verbatim into a final "Workspace rules" item of CONTEXT.md, flagging any that conflicts with the protocol instead of carrying it; in a split, make sure each CONTEXT.md names its sibling. The block itself is not agent-writable: leave it and tell the user it can be deleted (Step 7). Never rebuild |
 | 8.6 | MINOR | Deliverables are filed. Every file the agent produces for the user (doc, deck, image, video, script, export) is content: it goes to the concept folder it belongs to, classified like any other content (item 5), and is written there directly with host-side tools. A chat attachment, a harness's own save or output folder (on Claude: `Claude outputs/` next to the connected folder's files, a project's `claude/` doc namespace) and a project doc saved by bare filename are copies, never the place. Observed 2026-11-25: on Claude Cowork files sent as chat attachments piled up in `Claude outputs/` at the connected folder's root, outside every concept folder. `claude-cowork` `deliver_file` changes from chat attachment to writing into the workspace and reporting the path. Adopted 2026-11-25 at the user's request (임한솔) | Insert the deliverables paragraph at the end of the entry canon's item 5 (template `<context_md>`), in the canon's own language when it is not English. Refresh `_context-protocol/CONTEXT_GUIDE.md` from `<guide_content>` (stamp) and `_context-protocol/harnesses/` from `<harness_profiles>` (`agent-harness.md` `deliver_file` row, `claude-cowork.md`). Do not move files already in `Claude outputs/`: list them for the user, who decides which belong in a concept folder. Never rebuild |
 | 8.7 | MINOR | Record line. Active accumulation (item 4, guide §12) was written as "record it after answering", and an agent that ends its turn with the answer skips it with nothing to show. Reported 2026-11-25: concept management failed on Elice Helpy Code (an open-model coding agent, no harness profile). Adding more classification rules was rejected: items 4 and 5 and guide §12 already hold them, and a third wording conflicted with the existing timing ("after answering") and with §12.1 ("when unsure, record"). Instead: accumulation happens in the same turn as the answer, and every answer that surfaced a new name, a changed fact, a decision, or a dated event ends with one line `기록: <workspace paths>` (`Recorded:` in English), or `기록: 없음 (<reason>)`. A missing line is a visible failure. Adopted 2026-11-25 at the user's request (임한솔) | Insert the record-line paragraph at the end of the entry canon's item 4 (template `<context_md>`), in the canon's own language when it is not English. Refresh `_context-protocol/CONTEXT_GUIDE.md` from `<guide_content>` (stamp, §12 opening, §12.2 last paragraph). Never rebuild |
+| 8.8 | MINOR | Harness roles and `ws_reach`. Claude projects run a coordinator (the project chat: no host file tool, reaches connectors, starts threads) and threads (each can open a folder on the user's computer). The 8.x model assumed one harness = one agent, so the coordinator fell through to the `generic` fallback, which assumes it can read WS, and answered a workspace question from mail first (2026-12-05). The same day a thread followed the coordinator's note on where to save a file instead of the workspace canon, and filed a company document in a personal workspace. Fix: (a) a tenth capability `ws_reach`, declared for reading and for writing (direct, connector, delegated, none; `via` when delegated); (b) a profile may declare `roles:`, and detection is harness, then role; (c) guide §3-A rules for connector reads (take the root CONTEXT.md, an empty search is not absent, walk up before opening so §3-B holds) and for delegation (delegate what, not where; a worker follows the canon over the note and reports the difference; `기록: 위임 (<worker>)`); (d) profile `claude-projects` (coordinator: read through the Google Drive connector on a gdrive workspace and delegated elsewhere, write delegated; thread: direct; `bootstrap_block: yes`, nothing is auto-loaded); (e) the 8.5 sentence names the two harnesses with no file entry as its exception; (f) the `generic` fallback gets `ws_reach: probe`. Measured 2026-12-05: coordinator and thread both read the team workspace root CONTEXT.md through the Google Drive connector (canEdit false); project instructions arrive verbatim in a thread. Adopted 2026-12-05 at the user's request (임한솔); proposal `proposals/claude-projects-대응-제안-v2.md` in the protocol workspace | Refresh `_context-protocol/CONTEXT_GUIDE.md` from `<guide_content>` (stamp, §0-B, §3-A). In `_context-protocol/harnesses/`: write `claude-projects.md` from `<harness_profiles>`; in `agent-harness.md` add the `ws_reach` row after `bootstrap_block`, change the `bootstrap_block` row, add the profile row, the 다역할 하네스 section and the fallback line; in every other profile insert the `ws_reach` row after `bootstrap_block` (3-way when the workspace edited its copy). Extend the entry canon's 8.5 sentence with the exception (template `<context_md>`), in the canon's own language. A Claude project that uses the workspace takes the block in `claude-projects.md` as its project instructions; the agent cannot write them, so it prints the block for the user. Never rebuild |
 
 Instruction-layer reality check (learned 2026-08-18, applies to every version
 whose delta touches `<project_instructions>`): the printed Cowork project
@@ -996,7 +998,9 @@ ws_rel_path: <WS_REL_PATH>
 
 This file is the operating canon for this workspace. `AGENTS.md` and `CLAUDE.md`
 beside it are portals: harnesses load them on their own, and they only point here.
-Nothing is pasted into a harness's instruction settings (8.5); a block pasted
+Nothing is pasted into a harness's instruction settings (8.5), except on a
+harness with no file entry (`chat-upload`, `claude-projects`), whose pasted
+block is its only entry and still only points here (8.8); a block pasted
 there by an older install is only a bootstrap pointer. Where any of them
 disagrees with this file, this file wins. Protocol changes land here, not
 there - so the portals do not change when the protocol version moves.
@@ -1927,7 +1931,7 @@ broader: "[[context-workspace]]"
 related:
   - "[[storage-backend]]"
 definition: 워크스페이스를 열어 읽고 쓰는 에이전트 실행 환경(Claude Code, Cowork, Codex, Cursor, Google Antigravity, Grok Build, 파일 업로드형 대화 등). 자동으로 읽는 진입 파일, 호스트 파일 도구, 자체 메모리, 마운트 성질이 하네스마다 다르다. 8.0 부터 코어는 그 차이를 하네스 프로파일로만 흡수한다.
-updated: 2026-11-25
+updated: 2026-12-05
 ---
 
 # 에이전트 하네스
@@ -1963,7 +1967,8 @@ updated: 2026-11-25
 | `fs_write` | yes / no | no 면 GUIDE §12 축적이 열람 모드로 바뀐다 |
 | `ask_tool` | 도구 이름 / none | 설치기와 인테이크 문답. none 이면 번호를 붙인 평문 질문 |
 | `deliver_file` | 방법 | 산출물을 사용자에게 건네는 방법. 8.6 부터 산출물의 자리는 워크스페이스의 개념 폴더이고, 이 방법은 사본을 건네는 길이다 |
-| `bootstrap_block` | yes / no | 사람이 붙여넣는 지침 계층에 기대는가. 8.5 부터 설치할 수 있는 하네스는 모두 no 이고, 파일 진입점이 없는 `chat-upload` 만 yes 다 |
+| `bootstrap_block` | yes / no | 사람이 붙여넣는 지침 계층에 기대는가. 8.5 부터 설치할 수 있는 하네스는 모두 no 이고, 파일 진입점이 없는 `chat-upload` 와 `claude-projects`(8.8) 만 yes 다 |
+| `ws_reach` | read 와 write 각각 direct / connector / delegated / none. delegated 면 하위 필드 `via` 에 위임 수단 | GUIDE §3-A 의 커넥터 읽기와 위임 규칙. 단일 에이전트 하네스는 둘 다 direct (8.8) |
 
 Layer A 는 7.x 에서 상수였다. 근거는 "세션에 연결된 폴더는 프록시 마운트를 지난다" 였는데,
 그 전제가 Cowork 샌드박스에서만 참이라 8.0 에서 `proxy_mount` 로 옮겼다. 백엔드는 여전히
@@ -1980,6 +1985,7 @@ Layer A 는 7.x 에서 상수였다. 근거는 "세션에 연결된 폴더는 �
 | `antigravity` | [[antigravity]] | 실측 통과(agy CLI) |
 | `grok-build` | [[grok-build]] | 실측 통과(대화형). 헤드리스는 자동 로드 없음 |
 | `chat-upload` | [[chat-upload]] | 열람 모드 전용. 미검증(실측 보류) |
+| `claude-projects` | [[claude-projects]] | 다역할(coordinator, thread). 실측 일부(2026-12-05) |
 
 ## 하네스 판별
 
@@ -1996,6 +2002,22 @@ Layer A 는 7.x 에서 상수였다. 근거는 "세션에 연결된 폴더는 �
    한 번 알린다.
 4. 결과는 이 세션에서만 쓰고 워크스페이스에 기록하지 않는다. 같은 워크스페이스를 오늘은
    Cowork, 내일은 Codex 로 열 수 있다. 백엔드와 달리 하네스는 워크스페이스의 성질이 아니다.
+
+## 다역할 하네스 (8.8)
+
+하네스 하나가 에이전트 하나라는 가정이 깨지는 하네스가 있다. Claude 프로젝트는 사용자와 대화하며 일을 나눠
+주는 코디네이터와, 사용자 폴더를 여는 스레드가 따로 돈다. 이런 하네스의 프로파일은 `roles:` 아래 역할별로
+능력 키를 선언한다. 역할 사이에 같은 값은 공통 절에 한 번만 쓰고, 도구 이름이 들어가는 키는 역할 절에 둔다.
+
+- 판별은 두 단계다. 하네스를 먼저 정하고(위와 같다), 역할은 자기 도구 목록으로 정한다. 역할도 세션에서만
+  쓰고 워크스페이스에 적지 않는다.
+- WS 에 닿는 길은 `ws_reach` 로 읽기와 쓰기를 따로 적는다. 직접 열지 못하는 역할도 백엔드의 커넥터로 읽을
+  수 있으면 `connector` 다. 컨텍스트 없는 코디네이터는 무엇을 어디에 맡길지도 정하지 못하므로, 읽을 수 있는
+  길이 있으면 먼저 읽는다.
+- 위임하는 역할은 위임받는 역할의 `harness_id/role` 을 알아야 한다. 띄울 때 "claude-projects.md 의 thread
+  절을 읽어라" 를 넘긴다. 넘기는 것은 할 일뿐이고, 어디에 둘지와 어떻게 분류할지는 넘기지 않는다(GUIDE §3-A).
+- 8.8 이 이 절을 더하면서 GUIDE 를 고쳤다. 아래 "새 하네스를 추가할 때" 2 번이 말하는 추상화 누수였고,
+  누수 지점은 "하네스 = 에이전트 하나" 라는 가정이었다.
 
 ## 중첩 워크스페이스
 
@@ -2016,13 +2038,16 @@ fs_write: 실제로 써 보고 판정
 ask_tool: none
 deliver_file: 워크스페이스 경로 보고
 bootstrap_block: no
+ws_reach: probe           (CONTEXT.md 를 자기 파일 도구로 읽어 보고 되면 둘 다 direct. 안 되면
+                           백엔드 connector 로 읽어 보고 되면 read: connector, write: none.
+                           둘 다 안 되면 none. 위임할 길은 프로파일만 알아서 폴백은 delegated 가 아니다)
 ```
 
 보수적이라는 말은 백엔드 폴백과 같이 "제약을 더 거는 쪽" 이라는 뜻이다.
 
 ## 새 하네스를 추가할 때
 
-1. `_context-protocol/harnesses/<harness_id>.md` 를 만든다. 아홉 개 능력 키를 전부 채우고,
+1. `_context-protocol/harnesses/<harness_id>.md` 를 만든다. 열 개 능력 키를 전부 채우고(다역할이면 역할마다),
    값마다 근거가 실측인지 문서인지 추측인지 적는다.
 2. GUIDE 는 건드리지 않는다. 하네스 추가가 코어 개정을 요구하면 그 지점이 코어의 추상화
    누수다.
@@ -2037,13 +2062,12 @@ bootstrap_block: no
 - 지연 하이드레이션, 네이티브 문서 스텁, 동기화 지연(백엔드, `backends/`)
 - macOS 의 NFC/NFD 경로 불일치(OS, GUIDE §4.4)
 - 레이어 모델과 조회 순서, 쓰기 프로토콜, 온톨로지, 능동 축적 전체
-
 === FILE: _context-protocol/harnesses/claude-cowork.md ===
 ---
 type: document
 harness_id: claude-cowork
 title: Harness profile - Claude Cowork
-updated: 2026-11-25
+updated: 2026-12-05
 ---
 
 # 하네스 프로파일: Claude Cowork
@@ -2064,6 +2088,7 @@ Claude 데스크톱 앱의 Cowork 모드. 에이전트는 샌드박스에서 돌
 | `ask_tool` | AskUserQuestion | |
 | `deliver_file` | 워크스페이스의 개념 폴더에 직접 쓰고 경로를 보고한다(8.6). 채팅 첨부(SendUserFile)는 사용자가 요청할 때만 주는 사본이다 | 2026-11-25 관측: 채팅 첨부가 연결 폴더 루트의 `Claude outputs/` 에 쌓여 어느 개념 폴더에도 속하지 않았다 |
 | `bootstrap_block` | no. 8.4 까지는 yes(프로젝트 지침 붙여넣기) | 실측(2026-10-25, 클라우드 Cowork)과 2026-11-25 세션 관측: 연결 폴더의 CLAUDE.md 포털이 프로젝트 지침으로 주입되어 붙여넣은 블록 없이 CONTEXT.md 에 닿는다. 8.5 에서 붙여넣기를 없앴다. 데스크톱 로컬 Cowork 는 아직 따로 실측하지 않았다 |
+| `ws_reach` | read: direct, write: direct | 단일 에이전트 하네스(8.8) |
 
 ## 실행 형태
 
@@ -2095,13 +2120,12 @@ DC 는 호스트에서 격리 없이 돈다. 삭제, 덮어쓰기, 권한 변경
 auto-memory 의 MEMORY.md 는 경고 머리말만 둔 라우터 파일로 유지하고 주제 항목을 넣지 않는다.
 본문은 `<ws>/memory/` 에 두고 auto-memory 에는 `- <topic>: see <ws>/memory/<topic>.md`
 형식의 포인터만 둔다(GUIDE §6).
-
 === FILE: _context-protocol/harnesses/claude-code.md ===
 ---
 type: document
 harness_id: claude-code
 title: Harness profile - Claude Code
-updated: 2026-10-25
+updated: 2026-12-05
 ---
 
 # 하네스 프로파일: Claude Code
@@ -2121,6 +2145,7 @@ updated: 2026-10-25
 | `ask_tool` | AskUserQuestion | |
 | `deliver_file` | 워크스페이스 경로 보고 | |
 | `bootstrap_block` | no | |
+| `ws_reach` | read: direct, write: direct | 단일 에이전트 하네스(8.8) |
 
 ## 주의
 
@@ -2130,13 +2155,12 @@ updated: 2026-10-25
   가장 가까운 포털의 워크스페이스를 WS 로 잡고 바깥은 import 후보로 두었다.
 - `proxy_mount: no` 라도 클라우드 동기화 폴더 안에서 git 저장소를 운용하지 않는다. 동기화
   클라이언트와 `.git` 내부 파일이 충돌한다. 이것은 백엔드 쪽 사정이다.
-
 === FILE: _context-protocol/harnesses/codex.md ===
 ---
 type: document
 harness_id: codex
 title: Harness profile - Codex
-updated: 2026-10-25
+updated: 2026-12-05
 ---
 
 # 하네스 프로파일: Codex
@@ -2157,6 +2181,7 @@ OpenAI Codex CLI 와 앱, 그리고 ChatGPT 앱에서 폴더를 지정한 Work �
 | `ask_tool` | none | 번호를 붙인 평문 질문 |
 | `deliver_file` | 워크스페이스 경로 보고 | |
 | `bootstrap_block` | no | |
+| `ws_reach` | read: direct, write: direct | 단일 에이전트 하네스(8.8) |
 
 ## 주의
 
@@ -2170,13 +2195,12 @@ OpenAI Codex CLI 와 앱, 그리고 ChatGPT 앱에서 폴더를 지정한 Work �
   `codex.md`, 백엔드 프로파일 순으로 읽고 하네스를 `codex` 로 맞게 판별했다.
 - 읽기 전용 모드(`-s read-only`)에서는 `fs_write: no` 로 스스로 판정했다. `proxy_mount` 는 쓰기
   모드 실측이 남았다.
-
 === FILE: _context-protocol/harnesses/cursor.md ===
 ---
 type: document
 harness_id: cursor
 title: Harness profile - Cursor
-updated: 2026-10-25
+updated: 2026-12-05
 ---
 
 # 하네스 프로파일: Cursor
@@ -2196,6 +2220,7 @@ Cursor 에디터의 에이전트. 호스트 파일시스템에서 돈다.
 | `ask_tool` | 미확인 | 없으면 평문 질문 |
 | `deliver_file` | 워크스페이스 경로 보고 | |
 | `bootstrap_block` | no. 사용자 규칙(User Rules) 계층은 있다 | |
+| `ws_reach` | read: direct, write: direct | 단일 에이전트 하네스(8.8) |
 
 ## 주의
 
@@ -2206,13 +2231,12 @@ Cursor 에디터의 에이전트. 호스트 파일시스템에서 돈다.
 
 - 프로토콜용 `.cursor/rules` 파일을 만들지 않는다. AGENTS.md 포털로 충분하고, 점 폴더는
   Obsidian 과 검색 도구가 건너뛴다(GUIDE §10).
-
 === FILE: _context-protocol/harnesses/antigravity.md ===
 ---
 type: document
 harness_id: antigravity
 title: Harness profile - Google Antigravity
-updated: 2026-10-25
+updated: 2026-12-05
 ---
 
 # 하네스 프로파일: Google Antigravity
@@ -2232,6 +2256,7 @@ Google 의 에이전트 IDE. 호스트 파일시스템에서 돈다.
 | `ask_tool` | 미확인 | 없으면 평문 질문 |
 | `deliver_file` | 워크스페이스 경로 보고 | |
 | `bootstrap_block` | no. 전역 GEMINI.md 계층은 있다 | |
+| `ws_reach` | read: direct, write: direct | 단일 에이전트 하네스(8.8) |
 
 ## 주의
 
@@ -2242,13 +2267,12 @@ Google 의 에이전트 IDE. 호스트 파일시스템에서 돈다.
   지시로 돌렸고 루트 파일 목록이 실행 전후로 같았다.
 
 - GEMINI.md 포털은 두지 않는다. AGENTS.md 를 읽지 못하는 구버전이면 IDE 를 올리라고 안내한다.
-
 === FILE: _context-protocol/harnesses/grok-build.md ===
 ---
 type: document
 harness_id: grok-build
 title: Harness profile - Grok Build
-updated: 2026-10-25
+updated: 2026-12-05
 ---
 
 # 하네스 프로파일: Grok Build
@@ -2268,6 +2292,7 @@ xAI 의 Grok Build(Grok CLI). 호스트 파일시스템에서 돈다.
 | `ask_tool` | 미확인 | 없으면 평문 질문 |
 | `deliver_file` | 워크스페이스 경로 보고 | |
 | `bootstrap_block` | no | |
+| `ws_reach` | read: direct, write: direct | 단일 에이전트 하네스(8.8) |
 
 ## 주의
 
@@ -2280,13 +2305,12 @@ xAI 의 Grok Build(Grok CLI). 호스트 파일시스템에서 돈다.
   돌릴 때는 프롬프트에 "CONTEXT.md 를 먼저 읽어라" 를 넣는다.
 - 0.2.x CLI 는 서버가 거부한다(426, 1.0.13 이상 요구). 설치 안내에 `grok update` 를 넣는다.
 - 메모리를 켜고 쓰면 `/remember` 로 저장한 내용이 L0 다. 본문은 `memory/` 에 둔다(GUIDE §6).
-
 === FILE: _context-protocol/harnesses/chat-upload.md ===
 ---
 type: document
 harness_id: chat-upload
 title: Harness profile - file-upload chat
-updated: 2026-10-25
+updated: 2026-12-05
 ---
 
 # 하네스 프로파일: 파일 업로드형 대화
@@ -2307,6 +2331,7 @@ ChatGPT 프로젝트, Gemini 의 Gem 처럼 폴더를 연결하지 못하고 파
 | `ask_tool` | none | |
 | `deliver_file` | 다운로드 파일, 또는 대화 본문 | |
 | `bootstrap_block` | yes. 프로젝트 지침이나 커스텀 지침 | |
+| `ws_reach` | read: none, write: none | 첨부된 파일만 읽는다(8.8) |
 
 ## 상태
 
@@ -2339,6 +2364,98 @@ This project works with a context-protocol workspace. The user attaches its file
 4. Recording: when something should be recorded, do not say it was saved and do not keep it in this product's memory. Give the user the target path, the kind (knowledge, memory, or action-log), and the exact text to add, so a person can put it into the workspace.
 5. Reply in the user's language.
 ```
+=== FILE: _context-protocol/harnesses/claude-projects.md ===
+---
+type: document
+harness_id: claude-projects
+title: Harness profile - Claude projects (coordinator + threads)
+updated: 2026-12-05
+---
+
+# 하네스 프로파일: Claude 프로젝트
+
+claude.ai 의 프로젝트. 사용자와 대화하는 코디네이터(프로젝트 채팅)와, 일 하나씩을 맡는 스레드가 따로 돈다.
+둘 다 클라우드 컨테이너에서 돌고, 스레드는 사용자 컴퓨터의 폴더에 붙을 수 있다. 에이전트 하나가 폴더 하나를
+여는 하네스가 아니라서 역할을 나눠 선언한다(agent-harness.md "다역할 하네스", 8.8).
+
+판별 신호: `mcp__hearthbot__*` 도구가 있으면 이 하네스다. 역할은 자기 도구로 정한다. 스레드를 시작할 수 있고
+사용자 기기 도구(`mcp__remote-devices__*`)가 없으면 coordinator, 스레드 안에서 돌면 thread 다.
+
+## 공통
+
+| 능력 키 | 값 | 근거 |
+|---|---|---|
+| `entry_file` | none | 실측(2026-12-05, 스레드 두 개): 작업 디렉토리 `/home/user`, 포털 미로드 |
+| `import_syntax` | none | |
+| `agent_memory` | 프로젝트 메모리. 소유자의 Claude 메모리 설정을 따르고 코디네이터와 스레드가 같이 쓴다 | 문서와 코디네이터 진술 |
+| `bootstrap_block` | yes. 프로젝트 지침이 유일한 진입이다. 아래 "붙여넣기 지침" | 실측: 스레드 세션 맥락에 지침 원문이 그대로 들어온다. 문서: 지침은 새로 시작하는 세션부터 적용된다 |
+| `proxy_mount` | 역할별 | |
+
+## role: coordinator
+
+| 능력 키 | 값 | 근거 |
+|---|---|---|
+| `ws_reach` | read: gdrive 백엔드 WS 는 connector(Google Drive 커넥터), 그 밖의 백엔드는 delegated. write: delegated | 실측(2026-12-05): 코디네이터와 스레드가 각각 Drive 커넥터로 팀 WS 루트 CONTEXT.md 를 검색하고 본문을 읽었다. 권한은 canEdit false. 코디네이터 진술: 기기 도구(device_bash, DC) 없음, OneDrive WS 는 커넥터로 닿지 않음 |
+| `ws_reach.via` | 새 스레드 시작. 프로젝트에서 승인된 WS 폴더를 지정하고, 지시에 "CONTEXT.md 부터" 와 할 일만 담는다. 어디에 둘지, 어떻게 분류할지는 넣지 않는다 | 실측(스레드가 그렇게 시작됐다). 폴더가 붙는 조건은 미확인 |
+| `host_file_tool` | none | |
+| `proxy_mount` | 해당 없음 | |
+| `fs_write` | no (WS 기준) | 실측: 커넥터 canEdit false |
+| `ask_tool` | 결정 카드 | 코디네이터 진술 |
+| `deliver_file` | 스레드가 붙인 산출물을 이어 전달 | 문서 |
+
+## role: thread
+
+| 능력 키 | 값 | 근거 |
+|---|---|---|
+| `ws_reach` | read: direct, write: direct. 사용자 기기가 온라인이고 host_file_tool 이 WS 에 닿을 때. 안 닿으면 WS 폴더 접근을 한 번 요청하고, 그래도 안 되면 none 으로 행동하고 보고한다 | 실측(2026-12-05): OneDrive-개인 폴더에 붙은 스레드에서 DC 로 연결 안 된 팀 WS 를 읽었다 |
+| `host_file_tool` | 클라우드 Cowork 와 같다. 연결 폴더는 `device_bash`, Errno 35 deadlock 이면 Desktop Commander 로 재시도. 연결 안 된 WS 는 Desktop Commander | 실측: device_bash 읽기가 한 스레드에서는 deadlock, 다른 스레드에서는 바로 성공(하이드레이션 락, GUIDE §4.2). DC 읽기는 둘 다 성공 |
+| `proxy_mount` | yes | 문서(device_bash 삭제는 승인 전 거부) |
+| `fs_write` | yes | 실측 |
+| `ask_tool` | 결정 카드(`request_decision`). AskUserQuestion 없음 | 실측(도구 목록) |
+| `deliver_file` | WS 개념 폴더에 쓰고 `computer://` 링크. 링크는 그 폴더가 스레드에 연결돼 있어야 열린다. 채팅 첨부는 `/mnt/project-files/` 를 거친다 | 실측 |
+| `agent_memory` | 프로젝트 메모리 | 문서 |
+
+Remote Control 세션은 역할이 아니다. 사용자 기기의 Claude Code 이므로 [[claude-code]] 프로파일을 쓴다.
+
+## 역할 사이의 규칙
+
+- 코디네이터는 팀 WS 처럼 커넥터로 읽을 수 있는 WS 는 직접 읽고 답한다(GUIDE §3-A). 스레드는 쓰기, 호스트 측 검색,
+  커넥터가 닿지 않는 WS 에만 띄운다.
+- 스레드는 코디네이터 메모보다 WS 정본을 따른다. 어긋나면 정본대로 하고 무엇이 어긋났는지 보고한다(GUIDE §3-A).
+  계기: 2026-12-05, 스레드가 코디네이터의 "원문과 같은 폴더에" 지시를 정본과 대조하지 않고 따라 회사 문서를
+  개인 WS 에 썼다.
+- 워크스페이스가 둘 이상이면 질문이 어느 쪽 정본인지 각 CONTEXT.md 의 정본 경계로 정하고 그 폴더로 스레드를 띄운다.
+
+## 붙여넣기 지침
+
+프로젝트 지침에 아래 기본 블록을 넣는다. `<WS>` 는 그 사람 컴퓨터의 워크스페이스 절대경로다. 절대경로는
+워크스페이스 파일에 적지 않고 각자의 프로젝트 지침에만 둔다. 워크스페이스가 둘 이상인 프로젝트는 선택 블록을
+더한다. 이 글은 포털과 같은 규약을 따른다. 규칙을 늘리지 않고 정본과 이 프로파일로 보낸다.
+
+기본 블록
+
+```
+This Claude project works with a context-protocol workspace on the user's computer.
+Workspace root: <WS>
+
+1. The rule canon is <WS>/CONTEXT.md. No portal file is auto-loaded in this product, so this block is the only entry.
+2. Harness: claude-projects. Find your role from your tools: the project chat session is "coordinator", a thread is "thread". Profile: <WS>/_context-protocol/harnesses/claude-projects.md.
+3. Coordinator: if this workspace is on Google Drive, read CONTEXT.md and the memory router through the Google Drive connector at session start, and answer workspace questions (the user's own work, status, past decisions, scheduled-job results) from the workspace files. Do not open anything under a folder whose name starts with "_" (except _context-protocol). For writes, host-side search, or a workspace the connector cannot reach, start a thread with folder access to the workspace root. Until the workspace is checked, say you have not checked yet; never say something does not exist, and do not go to mail or other connectors first. Volatile live facts that the workspace does not own go to their live source directly.
+4. Thread: read CONTEXT.md and follow it before any other work. The coordinator's note says what to do; where to put things and how to classify them come from CONTEXT.md. If the note conflicts with the workspace canon, follow the canon and report the difference. If you cannot reach the workspace, request the folder once, then report that you could not reach it.
+5. Recording: durable facts go into the workspace through a thread, never into project memory. Coordinator answers end with "기록: 위임 (<thread>)" when a fact was handed to a thread.
+```
+
+선택 블록(워크스페이스가 둘 이상일 때)
+
+```
+Second workspace root: <path>. Which workspace owns a question is decided by the canon-boundary section of each CONTEXT.md; start the thread on the owning workspace.
+```
+
+## 남은 실측
+
+`proposals/claude-projects-대응-제안-v2.md`(프로토콜 워크스페이스) 4 절. 코디네이터의 `/mnt/project-files/` 쓰기,
+스레드에 폴더가 붙는 조건, 프로젝트 메모리를 켰을 때 주입 형태, 지침 교체 뒤 코디네이터가 L3 보다 WS 를 먼저
+보는지, 커넥터 검색에서 `_` 폴더를 걸러내는지, 스레드가 코디네이터 메모보다 정본을 따르는지.
 </harness_profiles>
 
 <auto_memory_router>
@@ -3357,7 +3474,12 @@ updated: YYYY-MM-DD
 > Prereq: an agent harness that can read and write the workspace folder. The
 > tool that does host-side file work is a harness capability (§0-B); on Claude
 > Cowork it is the Desktop Commander (DC) MCP plugin.
-> Guide version: 8.7 (8.7 ends every answer that surfaced something durable
+> Guide version: 8.8 (8.8 lets a harness declare roles and adds a tenth
+> capability `ws_reach`: how each role reaches WS for reading and for writing
+> (direct, connector, delegated, none). A role that cannot open WS reads it
+> through the backend's connector or delegates to one that can, and a delegated
+> worker follows the workspace canon over the delegator's note, §0-B, §3-A.
+> 8.7 ends every answer that surfaced something durable
 > with a record line, `기록: <paths>` or `기록: 없음 (<reason>)`, and keeps
 > accumulation in the same turn as the answer, CONTEXT.md item 4, §12.2.
 > 8.6 files every deliverable the agent produces in the
@@ -3466,9 +3588,9 @@ between, and whether they keep a memory of their own. The core in this guide
 names capabilities, never one harness's tools; a harness profile binds each
 capability to the real tool.
 
-A profile declares nine capabilities: `entry_file`, `import_syntax`,
+A profile declares ten capabilities: `entry_file`, `import_syntax`,
 `host_file_tool`, `proxy_mount`, `agent_memory`, `fs_write`, `ask_tool`,
-`deliver_file`, `bootstrap_block`. The contract, detection, the nested-workspace
+`deliver_file`, `bootstrap_block`, `ws_reach`. The contract, detection, the nested-workspace
 rule and the `generic` fallback live in
 `_context-protocol/harnesses/agent-harness.md`.
 
@@ -3492,6 +3614,20 @@ depends on the harness:
    folder of the portal nearest to the working directory. That path is the
    input to §0-A inference. An outer workspace whose portal was also loaded is an
    import candidate (§11), not WS.
+
+Roles and `ws_reach` (8.8). Some harnesses run more than one kind of agent
+against the same workspace: a coordinator that talks to the user and starts
+workers, and workers that open the folder (Claude projects: the project chat
+and its threads). Such a profile declares its capabilities per role under
+`roles:`. Detection then takes two steps: the harness as above, then the role
+from your own tool list. The role is session-only, like the harness.
+
+`ws_reach` says how this agent reaches WS, separately for reading and for
+writing, and per backend when that differs: `direct` (the host file tool),
+`connector` (the backend profile's `connector`, reading only), `delegated`
+(start a worker that reaches WS; the profile names how in `ws_reach.via`), or
+`none` (the read-only mode of `chat-upload`). Every single-agent harness is
+`direct` for both. The rules for `connector` and `delegated` are in §3-A.
 
 A rule that depends on a harness capability names it inline the same way, like
 "(proxy_mount: yes)".
@@ -3583,6 +3719,28 @@ jumping to L3, you MUST search L1 with the harness's host-side search (§5; DC
   host-side tools stay the default for the reasons in §5.
 - Private folders (§3-B) are pruned from this search, and a miss is reported
   as excluding them.
+- (ws_reach read: connector) Searching L1 is the connector's full-text search
+  and reading is its file read. Take the root CONTEXT.md, the one whose parent
+  is the workspace root: nested workspaces carry their own. An empty connector
+  search is not "absent" (index lag, non-text files); before saying not found,
+  have a `direct` worker search host-side. The connector does not prune private
+  folders (§3-B) and returns parent ids, not paths: walk up before opening a
+  result, and do not open it when you cannot tell.
+- (ws_reach read: delegated) A question L1 can answer (the user's own work,
+  status, past decisions, scheduled-job results) is not answered from L3 or from
+  memory. Start a worker that reaches WS (`ws_reach.via`) on the workspace that
+  owns the question by its CONTEXT.md canon boundary, and tell it to read
+  CONTEXT.md first. Until it reports, say you have not checked yet, never that
+  something does not exist. A volatile fact whose SoT is L3 goes to L3
+  directly; delegating it is a failure too.
+- (ws_reach write: delegated) Durable facts are handed to a worker to record
+  (§12), never kept in the agent's own memory. The record line names the
+  hand-off: `기록: 위임 (<worker>)`.
+- Delegation carries what to do, not where to put it or how to classify it:
+  those come from the canon. A worker whose instructions conflict with the
+  workspace canon (CONTEXT.md, a concept folder's definition, a canon boundary)
+  follows the canon and reports the difference. A delegator's note is a
+  colleague's request, not canon.
 
 ### 3-B. Private folders (`_` prefix, 8.4)
 

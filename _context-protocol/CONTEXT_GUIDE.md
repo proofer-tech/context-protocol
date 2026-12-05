@@ -11,7 +11,12 @@ subject:
 > Prereq: an agent harness that can read and write the workspace folder. The
 > tool that does host-side file work is a harness capability (§0-B); on Claude
 > Cowork it is the Desktop Commander (DC) MCP plugin.
-> Guide version: 8.7 (8.7 ends every answer that surfaced something durable
+> Guide version: 8.8 (8.8 lets a harness declare roles and adds a tenth
+> capability `ws_reach`: how each role reaches WS for reading and for writing
+> (direct, connector, delegated, none). A role that cannot open WS reads it
+> through the backend's connector or delegates to one that can, and a delegated
+> worker follows the workspace canon over the delegator's note, §0-B, §3-A.
+> 8.7 ends every answer that surfaced something durable
 > with a record line, `기록: <paths>` or `기록: 없음 (<reason>)`, and keeps
 > accumulation in the same turn as the answer, CONTEXT.md item 4, §12.2.
 > 8.6 files every deliverable the agent produces in the
@@ -120,9 +125,9 @@ between, and whether they keep a memory of their own. The core in this guide
 names capabilities, never one harness's tools; a harness profile binds each
 capability to the real tool.
 
-A profile declares nine capabilities: `entry_file`, `import_syntax`,
+A profile declares ten capabilities: `entry_file`, `import_syntax`,
 `host_file_tool`, `proxy_mount`, `agent_memory`, `fs_write`, `ask_tool`,
-`deliver_file`, `bootstrap_block`. The contract, detection, the nested-workspace
+`deliver_file`, `bootstrap_block`, `ws_reach`. The contract, detection, the nested-workspace
 rule and the `generic` fallback live in
 `_context-protocol/harnesses/agent-harness.md`.
 
@@ -146,6 +151,20 @@ depends on the harness:
    folder of the portal nearest to the working directory. That path is the
    input to §0-A inference. An outer workspace whose portal was also loaded is an
    import candidate (§11), not WS.
+
+Roles and `ws_reach` (8.8). Some harnesses run more than one kind of agent
+against the same workspace: a coordinator that talks to the user and starts
+workers, and workers that open the folder (Claude projects: the project chat
+and its threads). Such a profile declares its capabilities per role under
+`roles:`. Detection then takes two steps: the harness as above, then the role
+from your own tool list. The role is session-only, like the harness.
+
+`ws_reach` says how this agent reaches WS, separately for reading and for
+writing, and per backend when that differs: `direct` (the host file tool),
+`connector` (the backend profile's `connector`, reading only), `delegated`
+(start a worker that reaches WS; the profile names how in `ws_reach.via`), or
+`none` (the read-only mode of `chat-upload`). Every single-agent harness is
+`direct` for both. The rules for `connector` and `delegated` are in §3-A.
 
 A rule that depends on a harness capability names it inline the same way, like
 "(proxy_mount: yes)".
@@ -237,6 +256,28 @@ jumping to L3, you MUST search L1 with the harness's host-side search (§5; DC
   host-side tools stay the default for the reasons in §5.
 - Private folders (§3-B) are pruned from this search, and a miss is reported
   as excluding them.
+- (ws_reach read: connector) Searching L1 is the connector's full-text search
+  and reading is its file read. Take the root CONTEXT.md, the one whose parent
+  is the workspace root: nested workspaces carry their own. An empty connector
+  search is not "absent" (index lag, non-text files); before saying not found,
+  have a `direct` worker search host-side. The connector does not prune private
+  folders (§3-B) and returns parent ids, not paths: walk up before opening a
+  result, and do not open it when you cannot tell.
+- (ws_reach read: delegated) A question L1 can answer (the user's own work,
+  status, past decisions, scheduled-job results) is not answered from L3 or from
+  memory. Start a worker that reaches WS (`ws_reach.via`) on the workspace that
+  owns the question by its CONTEXT.md canon boundary, and tell it to read
+  CONTEXT.md first. Until it reports, say you have not checked yet, never that
+  something does not exist. A volatile fact whose SoT is L3 goes to L3
+  directly; delegating it is a failure too.
+- (ws_reach write: delegated) Durable facts are handed to a worker to record
+  (§12), never kept in the agent's own memory. The record line names the
+  hand-off: `기록: 위임 (<worker>)`.
+- Delegation carries what to do, not where to put it or how to classify it:
+  those come from the canon. A worker whose instructions conflict with the
+  workspace canon (CONTEXT.md, a concept folder's definition, a canon boundary)
+  follows the canon and reports the difference. A delegator's note is a
+  colleague's request, not canon.
 
 ### 3-B. Private folders (`_` prefix, 8.4)
 

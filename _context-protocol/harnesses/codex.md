@@ -2,7 +2,7 @@
 type: document
 harness_id: codex
 title: Harness profile - Codex
-updated: 2026-10-25
+updated: 2026-12-05
 ---
 
 # 하네스 프로파일: Codex
@@ -23,6 +23,7 @@ OpenAI Codex CLI 와 앱, 그리고 ChatGPT 앱에서 폴더를 지정한 Work �
 | `ask_tool` | none | 번호를 붙인 평문 질문 |
 | `deliver_file` | 워크스페이스 경로 보고 | |
 | `bootstrap_block` | no | |
+| `ws_reach` | read: direct, write: direct | 단일 에이전트 하네스(8.8) |
 
 ## 주의
 

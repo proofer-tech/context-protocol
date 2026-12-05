@@ -7,7 +7,7 @@ broader: "[[context-workspace]]"
 related:
   - "[[storage-backend]]"
 definition: 워크스페이스를 열어 읽고 쓰는 에이전트 실행 환경(Claude Code, Cowork, Codex, Cursor, Google Antigravity, Grok Build, 파일 업로드형 대화 등). 자동으로 읽는 진입 파일, 호스트 파일 도구, 자체 메모리, 마운트 성질이 하네스마다 다르다. 8.0 부터 코어는 그 차이를 하네스 프로파일로만 흡수한다.
-updated: 2026-11-25
+updated: 2026-12-05
 ---
 
 # 에이전트 하네스
@@ -43,7 +43,8 @@ updated: 2026-11-25
 | `fs_write` | yes / no | no 면 GUIDE §12 축적이 열람 모드로 바뀐다 |
 | `ask_tool` | 도구 이름 / none | 설치기와 인테이크 문답. none 이면 번호를 붙인 평문 질문 |
 | `deliver_file` | 방법 | 산출물을 사용자에게 건네는 방법. 8.6 부터 산출물의 자리는 워크스페이스의 개념 폴더이고, 이 방법은 사본을 건네는 길이다 |
-| `bootstrap_block` | yes / no | 사람이 붙여넣는 지침 계층에 기대는가. 8.5 부터 설치할 수 있는 하네스는 모두 no 이고, 파일 진입점이 없는 `chat-upload` 만 yes 다 |
+| `bootstrap_block` | yes / no | 사람이 붙여넣는 지침 계층에 기대는가. 8.5 부터 설치할 수 있는 하네스는 모두 no 이고, 파일 진입점이 없는 `chat-upload` 와 `claude-projects`(8.8) 만 yes 다 |
+| `ws_reach` | read 와 write 각각 direct / connector / delegated / none. delegated 면 하위 필드 `via` 에 위임 수단 | GUIDE §3-A 의 커넥터 읽기와 위임 규칙. 단일 에이전트 하네스는 둘 다 direct (8.8) |
 
 Layer A 는 7.x 에서 상수였다. 근거는 "세션에 연결된 폴더는 프록시 마운트를 지난다" 였는데,
 그 전제가 Cowork 샌드박스에서만 참이라 8.0 에서 `proxy_mount` 로 옮겼다. 백엔드는 여전히
@@ -60,6 +61,7 @@ Layer A 는 7.x 에서 상수였다. 근거는 "세션에 연결된 폴더는 �
 | `antigravity` | [[antigravity]] | 실측 통과(agy CLI) |
 | `grok-build` | [[grok-build]] | 실측 통과(대화형). 헤드리스는 자동 로드 없음 |
 | `chat-upload` | [[chat-upload]] | 열람 모드 전용. 미검증(실측 보류) |
+| `claude-projects` | [[claude-projects]] | 다역할(coordinator, thread). 실측 일부(2026-12-05) |
 
 ## 하네스 판별
 
@@ -76,6 +78,22 @@ Layer A 는 7.x 에서 상수였다. 근거는 "세션에 연결된 폴더는 �
    한 번 알린다.
 4. 결과는 이 세션에서만 쓰고 워크스페이스에 기록하지 않는다. 같은 워크스페이스를 오늘은
    Cowork, 내일은 Codex 로 열 수 있다. 백엔드와 달리 하네스는 워크스페이스의 성질이 아니다.
+
+## 다역할 하네스 (8.8)
+
+하네스 하나가 에이전트 하나라는 가정이 깨지는 하네스가 있다. Claude 프로젝트는 사용자와 대화하며 일을 나눠
+주는 코디네이터와, 사용자 폴더를 여는 스레드가 따로 돈다. 이런 하네스의 프로파일은 `roles:` 아래 역할별로
+능력 키를 선언한다. 역할 사이에 같은 값은 공통 절에 한 번만 쓰고, 도구 이름이 들어가는 키는 역할 절에 둔다.
+
+- 판별은 두 단계다. 하네스를 먼저 정하고(위와 같다), 역할은 자기 도구 목록으로 정한다. 역할도 세션에서만
+  쓰고 워크스페이스에 적지 않는다.
+- WS 에 닿는 길은 `ws_reach` 로 읽기와 쓰기를 따로 적는다. 직접 열지 못하는 역할도 백엔드의 커넥터로 읽을
+  수 있으면 `connector` 다. 컨텍스트 없는 코디네이터는 무엇을 어디에 맡길지도 정하지 못하므로, 읽을 수 있는
+  길이 있으면 먼저 읽는다.
+- 위임하는 역할은 위임받는 역할의 `harness_id/role` 을 알아야 한다. 띄울 때 "claude-projects.md 의 thread
+  절을 읽어라" 를 넘긴다. 넘기는 것은 할 일뿐이고, 어디에 둘지와 어떻게 분류할지는 넘기지 않는다(GUIDE §3-A).
+- 8.8 이 이 절을 더하면서 GUIDE 를 고쳤다. 아래 "새 하네스를 추가할 때" 2 번이 말하는 추상화 누수였고,
+  누수 지점은 "하네스 = 에이전트 하나" 라는 가정이었다.
 
 ## 중첩 워크스페이스
 
@@ -96,13 +114,16 @@ fs_write: 실제로 써 보고 판정
 ask_tool: none
 deliver_file: 워크스페이스 경로 보고
 bootstrap_block: no
+ws_reach: probe           (CONTEXT.md 를 자기 파일 도구로 읽어 보고 되면 둘 다 direct. 안 되면
+                           백엔드 connector 로 읽어 보고 되면 read: connector, write: none.
+                           둘 다 안 되면 none. 위임할 길은 프로파일만 알아서 폴백은 delegated 가 아니다)
 ```
 
 보수적이라는 말은 백엔드 폴백과 같이 "제약을 더 거는 쪽" 이라는 뜻이다.
 
 ## 새 하네스를 추가할 때
 
-1. `_context-protocol/harnesses/<harness_id>.md` 를 만든다. 아홉 개 능력 키를 전부 채우고,
+1. `_context-protocol/harnesses/<harness_id>.md` 를 만든다. 열 개 능력 키를 전부 채우고(다역할이면 역할마다),
    값마다 근거가 실측인지 문서인지 추측인지 적는다.
 2. GUIDE 는 건드리지 않는다. 하네스 추가가 코어 개정을 요구하면 그 지점이 코어의 추상화
    누수다.

@@ -2,7 +2,7 @@
 type: document
 harness_id: grok-build
 title: Harness profile - Grok Build
-updated: 2026-10-25
+updated: 2026-12-05
 ---
 
 # 하네스 프로파일: Grok Build
@@ -22,6 +22,7 @@ xAI 의 Grok Build(Grok CLI). 호스트 파일시스템에서 돈다.
 | `ask_tool` | 미확인 | 없으면 평문 질문 |
 | `deliver_file` | 워크스페이스 경로 보고 | |
 | `bootstrap_block` | no | |
+| `ws_reach` | read: direct, write: direct | 단일 에이전트 하네스(8.8) |
 
 ## 주의
 

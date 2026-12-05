@@ -2,7 +2,7 @@
 type: document
 harness_id: claude-code
 title: Harness profile - Claude Code
-updated: 2026-10-25
+updated: 2026-12-05
 ---
 
 # 하네스 프로파일: Claude Code
@@ -22,6 +22,7 @@ updated: 2026-10-25
 | `ask_tool` | AskUserQuestion | |
 | `deliver_file` | 워크스페이스 경로 보고 | |
 | `bootstrap_block` | no | |
+| `ws_reach` | read: direct, write: direct | 단일 에이전트 하네스(8.8) |
 
 ## 주의
 

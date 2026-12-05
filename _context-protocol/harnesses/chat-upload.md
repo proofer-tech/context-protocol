@@ -2,7 +2,7 @@
 type: document
 harness_id: chat-upload
 title: Harness profile - file-upload chat
-updated: 2026-10-25
+updated: 2026-12-05
 ---
 
 # 하네스 프로파일: 파일 업로드형 대화
@@ -23,6 +23,7 @@ ChatGPT 프로젝트, Gemini 의 Gem 처럼 폴더를 연결하지 못하고 파
 | `ask_tool` | none | |
 | `deliver_file` | 다운로드 파일, 또는 대화 본문 | |
 | `bootstrap_block` | yes. 프로젝트 지침이나 커스텀 지침 | |
+| `ws_reach` | read: none, write: none | 첨부된 파일만 읽는다(8.8) |
 
 ## 상태
 
