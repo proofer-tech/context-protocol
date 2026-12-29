@@ -11,7 +11,12 @@ subject:
 > Prereq: an agent harness that can read and write the workspace folder. The
 > tool that does host-side file work is a harness capability (§0-B); on Claude
 > Cowork it is the Desktop Commander (DC) MCP plugin.
-> Guide version: 8.8 (8.8 lets a harness declare roles and adds a tenth
+> Guide version: 8.9 (8.9 adds a third axis beside backend and harness, the
+> access route: a workspace that declares `ws_access` in CONTEXT.md (today
+> `cloud-fs`, an MCP server that mounts Google Drive and OneDrive as drive
+> letters) is read and written only through that route, and the harness's
+> host file tool and the backend's connector are not used for it, §0-C, §5.
+> 8.8 lets a harness declare roles and adds a tenth
 > capability `ws_reach`: how each role reaches WS for reading and for writing
 > (direct, connector, delegated, none). A role that cannot open WS reads it
 > through the backend's connector or delegates to one that can, and a delegated
@@ -168,6 +173,45 @@ writing, and per backend when that differs: `direct` (the host file tool),
 
 A rule that depends on a harness capability names it inline the same way, like
 "(proxy_mount: yes)".
+
+## 0-C. Access route (8.9)
+
+The backend says where the bytes live and the harness says which runtime does
+the work. Neither says by which road the agent reaches the workspace, and the
+same gdrive workspace can be reached three ways: the synced folder through the
+`host_file_tool`, the backend's connector, or a server that exposes the drive
+itself as a filesystem. The road decides most of the pitfalls in §4 (hydration,
+path normalization, delete), so it gets its own axis.
+
+A workspace opts in with two keys in `CONTEXT.md` frontmatter, chosen by the
+user and never inferred:
+
+- `ws_access`: the access profile id. Today only `cloud-fs`.
+- `ws_access_source`: the profile's own name for the source (for cloud-fs the
+  mount source, like `gdrive:팀 프루퍼`). Never a value that changes per session,
+  such as a drive letter.
+
+With no `ws_access` the workspace behaves exactly as in 8.8.
+
+Session obligation, after the harness (§0-B) and the backend (§0-A):
+
+1. If `ws_access` is set, read `_context-protocol/access/<ws_access>.md`, and
+   only that one. Find the workspace root the way its "session entry" says.
+2. For the rest of the session, every read, write, search, move and delete in
+   this workspace goes through that route. The harness's `host_file_tool`, the
+   backend's `connector` and direct access to the synced folder are not used for
+   it. Other workspaces and work outside the workspace are unaffected.
+3. Where the access profile and a backend or harness profile declare the same
+   capability, the access profile wins for this workspace.
+4. If the route's tools are missing from the session, do not fall back to
+   another road. Stop and say once what is needed.
+
+The protocol cannot stop an agent from using another tool. Enforcement is three
+layers together: this rule; the route announcing the declaration to the session
+itself (cloud-fs puts "read CONTEXT.md first, use cloud-fs only" into its mount
+output and MCP instructions); and leaving the other roads unconnected in the
+sessions that use this workspace. The contract and the capability keys are in
+`_context-protocol/access/access-route.md`.
 
 ## 1. Mental model: two kinds of truth
 
@@ -519,6 +563,10 @@ Its 0.8.x Linux wheels bundle an old freetype that fails to import
 to get around it. Do not debug that by hand.
 
 ## 5. Tool rule: host-side file work goes through the harness's file tool
+
+(ws_access set) In a workspace that declares an access route (§0-C), this
+section does not apply to that workspace: its work goes through the route's
+tools, and the access profile says which of the reasons below still hold.
 
 All local (host) work goes through the tool the harness profile names as
 `host_file_tool` (§0-B). On Claude Cowork that is Desktop Commander (DC). On a

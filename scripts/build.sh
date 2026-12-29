@@ -71,7 +71,7 @@ for inst in ("CONTEXT_SETUP.md", "CONTEXT_MIGRATE.md"):
         c = (cp / rel).read_text(encoding="utf-8")
         if not (strip_fm(c).strip() in b or c.strip() in b):
             print(f"  {inst} <{tag}> 가 {rel} 와 다르다"); bad += 1
-multi = {"backend_profiles": "backends/", "harness_profiles": "harnesses/"}
+multi = {"backend_profiles": "backends/", "harness_profiles": "harnesses/", "access_profiles": "access/"}
 for inst in ("CONTEXT_SETUP.md", "CONTEXT_MIGRATE.md"):
     s = (cp / "installers" / inst).read_text(encoding="utf-8")
     for tag, folder in multi.items():

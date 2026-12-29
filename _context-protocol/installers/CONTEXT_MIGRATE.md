@@ -6,7 +6,8 @@ subject:
 
 # Context Workspace - Migrate / Update (existing folder)
 
-> Protocol version: 8.8 (harness roles and `ws_reach`; profile
+> Protocol version: 8.9 (access route `ws_access`; profile
+> `access/cloud-fs.md`). 8.8 (harness roles and `ws_reach`; profile
 > `claude-projects`). 8.7 (every answer that surfaced something durable ends
 > with a record line). 8.6 (deliverables are filed in the workspace; a chat
 > attachment is only a copy). 8.5 (no pasted project-instructions block: Claude Cowork reads
@@ -71,7 +72,7 @@ This is the single source of truth for what "latest" means and what each version
 introduced. Step 1 reads it to compute the exact gap. Keep it in sync with the
 `Guide version:` stamp in the `<guide_content>` block below.
 
-- LATEST_VERSION: **8.8**
+- LATEST_VERSION: **8.9**
 - Format: MAJOR.MINOR. A bare integer stamp `N` means `N.0`.
   - MAJOR bump = a breaking change to the contract, not automatically a rebuild.
     Read that version's Reconcile cell before choosing a path. Only 3 -> 4 was a
@@ -126,6 +127,7 @@ moving TO that version from the one before it:
 | 8.6 | MINOR | Deliverables are filed. Every file the agent produces for the user (doc, deck, image, video, script, export) is content: it goes to the concept folder it belongs to, classified like any other content (item 5), and is written there directly with host-side tools. A chat attachment, a harness's own save or output folder (on Claude: `Claude outputs/` next to the connected folder's files, a project's `claude/` doc namespace) and a project doc saved by bare filename are copies, never the place. Observed 2026-11-25: on Claude Cowork files sent as chat attachments piled up in `Claude outputs/` at the connected folder's root, outside every concept folder. `claude-cowork` `deliver_file` changes from chat attachment to writing into the workspace and reporting the path. Adopted 2026-11-25 at the user's request (임한솔) | Insert the deliverables paragraph at the end of the entry canon's item 5 (template `<context_md>`), in the canon's own language when it is not English. Refresh `_context-protocol/CONTEXT_GUIDE.md` from `<guide_content>` (stamp) and `_context-protocol/harnesses/` from `<harness_profiles>` (`agent-harness.md` `deliver_file` row, `claude-cowork.md`). Do not move files already in `Claude outputs/`: list them for the user, who decides which belong in a concept folder. Never rebuild |
 | 8.7 | MINOR | Record line. Active accumulation (item 4, guide §12) was written as "record it after answering", and an agent that ends its turn with the answer skips it with nothing to show. Reported 2026-11-25: concept management failed on Elice Helpy Code (an open-model coding agent, no harness profile). Adding more classification rules was rejected: items 4 and 5 and guide §12 already hold them, and a third wording conflicted with the existing timing ("after answering") and with §12.1 ("when unsure, record"). Instead: accumulation happens in the same turn as the answer, and every answer that surfaced a new name, a changed fact, a decision, or a dated event ends with one line `기록: <workspace paths>` (`Recorded:` in English), or `기록: 없음 (<reason>)`. A missing line is a visible failure. Adopted 2026-11-25 at the user's request (임한솔) | Insert the record-line paragraph at the end of the entry canon's item 4 (template `<context_md>`), in the canon's own language when it is not English. Refresh `_context-protocol/CONTEXT_GUIDE.md` from `<guide_content>` (stamp, §12 opening, §12.2 last paragraph). Never rebuild |
 | 8.8 | MINOR | Harness roles and `ws_reach`. Claude projects run a coordinator (the project chat: no host file tool, reaches connectors, starts threads) and threads (each can open a folder on the user's computer). The 8.x model assumed one harness = one agent, so the coordinator fell through to the `generic` fallback, which assumes it can read WS, and answered a workspace question from mail first (2026-12-05). The same day a thread followed the coordinator's note on where to save a file instead of the workspace canon, and filed a company document in a personal workspace. Fix: (a) a tenth capability `ws_reach`, declared for reading and for writing (direct, connector, delegated, none; `via` when delegated); (b) a profile may declare `roles:`, and detection is harness, then role; (c) guide §3-A rules for connector reads (take the root CONTEXT.md, an empty search is not absent, walk up before opening so §3-B holds) and for delegation (delegate what, not where; a worker follows the canon over the note and reports the difference; `기록: 위임 (<worker>)`); (d) profile `claude-projects` (coordinator: read through the Google Drive connector on a gdrive workspace and delegated elsewhere, write delegated; thread: direct; `bootstrap_block: yes`, nothing is auto-loaded); (e) the 8.5 sentence names the two harnesses with no file entry as its exception; (f) the `generic` fallback gets `ws_reach: probe`. Measured 2026-12-05: coordinator and thread both read the team workspace root CONTEXT.md through the Google Drive connector (canEdit false); project instructions arrive verbatim in a thread. Adopted 2026-12-05 at the user's request (임한솔); proposal `proposals/claude-projects-대응-제안-v2.md` in the protocol workspace | Refresh `_context-protocol/CONTEXT_GUIDE.md` from `<guide_content>` (stamp, §0-B, §3-A). In `_context-protocol/harnesses/`: write `claude-projects.md` from `<harness_profiles>`; in `agent-harness.md` add the `ws_reach` row after `bootstrap_block`, change the `bootstrap_block` row, add the profile row, the 다역할 하네스 section and the fallback line; in every other profile insert the `ws_reach` row after `bootstrap_block` (3-way when the workspace edited its copy). Extend the entry canon's 8.5 sentence with the exception (template `<context_md>`), in the canon's own language. A Claude project that uses the workspace takes the block in `claude-projects.md` as its project instructions; the agent cannot write them, so it prints the block for the user. Never rebuild |
+| 8.9 | MINOR | Access route. A workspace can be reached by more than one road (the synced folder through the host file tool, the backend's connector, or cloud-fs, an MCP server that mounts Google Drive and OneDrive as drive letters), and the road decides hydration, path normalization, delete and whether `_` folders are really closed. Neither the backend nor the harness profile could say which road a workspace must use. Fix: (a) a third axis after harness and backend, declared in CONTEXT.md frontmatter by the user only: `ws_access` (profile id, today `cloud-fs`) and `ws_access_source` (the route's source name, never a drive letter); (b) new folder concept `_context-protocol/access/` with `access-route.md` (contract, ten capability keys, three-layer enforcement) and profile `cloud-fs.md`; (c) guide §0-C, and §5 yields to the route in a workspace that declares one; (d) the entry canon's item 1 gains the access-route sentence; (e) `claude-projects` gets a cloud-fs `ws_reach` row and an optional instruction block. A workspace without `ws_access` behaves exactly as in 8.8. Measured 2026-12-30: the cloud-fs custom connector reached the team workspace (G:) and a OneDrive workspace (O:) from a Claude project thread, `_` folders were hidden, `_context-protocol/` opened only through `cfs ontology`; the cloud-fs server announces a workspace that declares `ws_access: cloud-fs` in its mount output and MCP instructions. Adopted 2026-12-30 at the user's request (임한솔); proposal `proposals/cloud-fs-접근경로-제안-v1.md` in the protocol workspace | Refresh `_context-protocol/CONTEXT_GUIDE.md` from `<guide_content>` (stamp, §0-C, §5). Create `_context-protocol/access/` from `<access_profiles>` (both files). Write `harnesses/claude-projects.md` from `<harness_profiles>` (3-way when the workspace edited its copy). Add the access-route sentence to the end of the entry canon's item 1 (template `<context_md>`), in the canon's own language. Add `ws_access` and `ws_access_source` to CONTEXT.md frontmatter only when the user asks for it. In a workspace that declares `ws_access: cloud-fs`, this migration is the profile's protocol-cluster exception: write `_context-protocol/` with the host file tool or the backend connector, everything else through cloud-fs. Never rebuild |
 
 Instruction-layer reality check (learned 2026-08-18, applies to every version
 whose delta touches `<project_instructions>`): the printed Cowork project
@@ -634,7 +636,8 @@ Step 2-0 (if that ran) and before items 1-5 below.** Everything after it reads
    `WS/CONTEXT.md` as project-specific items first; a rule left in a portal
    forks the canon.
 4. Create `WS/_context-protocol/harnesses/` from `<harness_profiles>`: every
-   file, not only the profile of the harness running this migration.
+   file, not only the profile of the harness running this migration. Create
+   `WS/_context-protocol/access/` from `<access_profiles>` the same way (8.9).
 5. Backend profiles (OURS, but they collect field measurements): before
    refreshing `WS/_context-protocol/backends/*` from `<backend_profiles>`, list
    every H2/H3 section and symptom-table row the workspace copy has and the
@@ -1023,6 +1026,12 @@ there - so the portals do not change when the protocol version moves.
    sync clients), and record it with `ws_backend_source: inferred`. Then read `_context-protocol/backends/<ws_backend>.md` and only that profile. Every
    rule below marked with a capability is switched by it. Contract and
    detection: `_context-protocol/backends/storage-backend.md`, GUIDE §0-A.
+   Access route (8.9): only when this file's frontmatter has `ws_access`, read
+   `_context-protocol/access/<ws_access>.md` and only that profile, and find
+   the workspace root the way it says. Every read, write and search of this
+   workspace then goes through that route; the harness's `host_file_tool`
+   and the backend's connector are not used for it. If the route's tools are
+   missing, stop and say so instead of taking another road (GUIDE §0-C).
 2. Follow `_context-protocol/CONTEXT_GUIDE.md` for all workspace usage. In particular:
    - Classification is structure-first: the filesystem IS the ontology. A folder's
      location carries concept membership, so where a file sits is a claim about
@@ -2369,7 +2378,7 @@ This project works with a context-protocol workspace. The user attaches its file
 type: document
 harness_id: claude-projects
 title: Harness profile - Claude projects (coordinator + threads)
-updated: 2026-12-05
+updated: 2026-12-30
 ---
 
 # 하네스 프로파일: Claude 프로젝트
@@ -2396,6 +2405,7 @@ claude.ai 의 프로젝트. 사용자와 대화하는 코디네이터(프로젝�
 | 능력 키 | 값 | 근거 |
 |---|---|---|
 | `ws_reach` | read: gdrive 백엔드 WS 는 connector(Google Drive 커넥터), 그 밖의 백엔드는 delegated. write: delegated | 실측(2026-12-05): 코디네이터와 스레드가 각각 Drive 커넥터로 팀 WS 루트 CONTEXT.md 를 검색하고 본문을 읽었다. 권한은 canEdit false. 코디네이터 진술: 기기 도구(device_bash, DC) 없음, OneDrive WS 는 커넥터로 닿지 않음 |
+| `ws_reach` (ws_access: cloud-fs, 8.9) | read: direct, write: direct. cloud-fs 커넥터로 WS 를 직접 읽고 쓴다. 백엔드가 gdrive 든 onedrive 든 같다. 이때 위 행 대신 이 행을 쓰고 Google Drive 커넥터는 이 WS 에 쓰지 않는다(GUIDE §0-C) | 실측(2026-12-30): 코디네이터와 스레드가 cloud-fs 커스텀 커넥터로 팀 WS(G:)와 OneDrive WS(O:)를 읽고, 스레드가 팀 WS 에 썼다 |
 | `ws_reach.via` | 새 스레드 시작. 프로젝트에서 승인된 WS 폴더를 지정하고, 지시에 "CONTEXT.md 부터" 와 할 일만 담는다. 어디에 둘지, 어떻게 분류할지는 넣지 않는다 | 실측(스레드가 그렇게 시작됐다). 폴더가 붙는 조건은 미확인 |
 | `host_file_tool` | none | |
 | `proxy_mount` | 해당 없음 | |
@@ -2414,6 +2424,8 @@ claude.ai 의 프로젝트. 사용자와 대화하는 코디네이터(프로젝�
 | `ask_tool` | 결정 카드(`request_decision`). AskUserQuestion 없음 | 실측(도구 목록) |
 | `deliver_file` | WS 개념 폴더에 쓰고 `computer://` 링크. 링크는 그 폴더가 스레드에 연결돼 있어야 열린다. 채팅 첨부는 `/mnt/project-files/` 를 거친다 | 실측 |
 | `agent_memory` | 프로젝트 메모리 | 문서 |
+
+WS 가 `ws_access: cloud-fs` 를 선언했으면(GUIDE §0-C) 스레드도 그 WS 에는 `host_file_tool` 대신 cloud-fs 커넥터를 쓴다.
 
 Remote Control 세션은 역할이 아니다. 사용자 기기의 Claude Code 이므로 [[claude-code]] 프로파일을 쓴다.
 
@@ -2445,6 +2457,12 @@ Workspace root: <WS>
 5. Recording: durable facts go into the workspace through a thread, never into project memory. Coordinator answers end with "기록: 위임 (<thread>)" when a fact was handed to a thread.
 ```
 
+선택 블록(워크스페이스가 `ws_access: cloud-fs` 일 때, 8.9). 기본 블록 3, 4 의 읽는 길을 바꾼다
+
+```
+This workspace declares ws_access: cloud-fs. Every session reads and writes it only through the cloud-fs connector (profile <WS>/_context-protocol/access/cloud-fs.md, read it with `cfs ontology access/cloud-fs.md`). Do not use the Google Drive connector, Desktop Commander or a connected folder for it. If the cloud-fs connector is missing, stop and say so.
+```
+
 선택 블록(워크스페이스가 둘 이상일 때)
 
 ```
@@ -2457,6 +2475,179 @@ Second workspace root: <path>. Which workspace owns a question is decided by the
 스레드에 폴더가 붙는 조건, 프로젝트 메모리를 켰을 때 주입 형태, 지침 교체 뒤 코디네이터가 L3 보다 WS 를 먼저
 보는지, 커넥터 검색에서 `_` 폴더를 걸러내는지, 스레드가 코디네이터 메모보다 정본을 따르는지.
 </harness_profiles>
+
+<access_profiles>
+=== FILE: _context-protocol/access/access-route.md ===
+---
+type: concept
+scheme: context-protocol
+pref_label_ko: 접근 경로
+pref_label_en: Access route
+broader: "[[context-workspace]]"
+related:
+  - "[[storage-backend]]"
+  - "[[agent-harness]]"
+definition: 에이전트가 워크스페이스를 읽고 쓰는 길. 저장 위치(백엔드)와 에이전트 런타임(하네스)과 별개다. 워크스페이스가 접근 경로를 선언하면 그 워크스페이스는 그 길로만 읽고 쓴다. 8.9 부터.
+updated: 2026-12-30
+---
+
+# 접근 경로
+
+백엔드는 바이트가 어디 사는가(gdrive, onedrive, local, git)를 말하고, 하네스는 어떤 에이전트 런타임이 일하는가를
+말한다. 같은 gdrive 워크스페이스라도 닿는 길은 여럿이다. 동기화 폴더를 하네스의 `host_file_tool` 로 열 수도
+있고, 백엔드의 커넥터로 읽을 수도 있고, 드라이브 자체를 파일 시스템처럼 내주는 MCP 서버로 닿을 수도 있다.
+이 길이 바뀌면 하이드레이션, 경로 정규화, 삭제 가능 여부 같은 함정이 통째로 달라진다. 백엔드 프로파일이나
+하네스 프로파일 하나로는 이 차이를 표현할 수 없어서 세 번째 축을 둔다(8.9).
+
+## 선언
+
+워크스페이스 루트 `CONTEXT.md` frontmatter 의 두 키다. 둘 다 사용자가 고를 때만 쓴다. 경로나 도구 목록으로
+추론해 기록하지 않는다.
+
+| 키 | 값 | 뜻 |
+|---|---|---|
+| `ws_access` | 접근 프로파일 id. 지금은 `cloud-fs` 하나 | 이 워크스페이스를 읽고 쓰는 유일한 길 |
+| `ws_access_source` | 프로파일이 정한 원본 표기 | 이 세션에서 어느 마운트가 이 워크스페이스인지 찾는 열쇠. 드라이브 문자처럼 세션마다 바뀌는 값은 적지 않는다 |
+
+`ws_access` 가 없으면 8.8 까지와 같다. 하네스의 `host_file_tool` 과 `ws_reach` 가 길을 정한다.
+
+## 판별 순서
+
+하네스(GUIDE §0-B), 백엔드(§0-A), 접근 경로(§0-C) 순이다. 접근 경로는 백엔드 다음이다. 백엔드는 무엇이 저장돼
+있는가를 정하고, 접근 경로는 그 위에서 어느 길로 갈지를 정하기 때문이다.
+
+1. frontmatter 에 `ws_access` 가 있으면 `_context-protocol/access/<ws_access>.md` 를 **그것만** 읽는다.
+2. 그 프로파일의 "세션 진입" 절대로 워크스페이스 루트를 찾는다.
+3. 이 세션에서 그 워크스페이스의 읽기, 쓰기, 검색, 이동, 삭제는 모두 그 길로 한다. 하네스의 `host_file_tool`,
+   백엔드의 커넥터, 동기화 폴더 직접 접근은 이 워크스페이스에 쓰지 않는다. 다른 워크스페이스와 워크스페이스 밖의
+   일은 영향이 없다.
+4. 그 길의 도구가 세션에 없으면 다른 길로 조용히 넘어가지 않는다. 멈추고 무엇이 필요한지 한 번 알린다.
+
+## 프로파일이 선언하는 능력
+
+프로파일 파일은 `_context-protocol/access/<access_id>.md` 하나다. 각 키는 코어의 어느 규칙이 이 길에서 켜지고
+꺼지는지를 말한다. 백엔드나 하네스 프로파일과 같은 키가 있으면 이 워크스페이스에서는 접근 프로파일 값이 이긴다.
+
+| 능력 키 | 값 | 좌우하는 코어 규칙 |
+|---|---|---|
+| `tools` | 이 길로 쓰는 도구 | GUIDE §5 의 호스트 측 도구 규칙을 대신한다 |
+| `root_lookup` | 세션에서 워크스페이스 루트를 찾는 절차 | GUIDE §4.9 MOUNT_ROOT 해석을 대신한다 |
+| `lazy_hydration` | yes / no | GUIDE §3-A 빈 결과 해석, §4.1, §4.2 |
+| `path_normalization` | 누가 NFC/NFD 를 맞추는가 | GUIDE §4.4 |
+| `delete` | 삭제가 어디로 가는가 | GUIDE §4.5 |
+| `private_folders` | 약속 / 서버가 막음 | GUIDE §3-B 가 약속인지 실제 접근 제어인지 |
+| `protocol_cluster` | `_context-protocol/` 을 어떻게 읽고 고치는가 | GUIDE §10, 설치기 |
+| `conflict` | 동시 쓰기를 어떻게 처리하는가 | GUIDE §6 |
+| `native_doc_stubs` | 구글 문서 같은 네이티브 문서를 어떻게 읽는가 | GUIDE §4.6 |
+| `missing` | 길의 도구가 없을 때 | 위 판별 4 |
+
+## 강제는 세 겹이다
+
+프로토콜 규칙만으로는 에이전트가 다른 도구로 가는 것을 기술적으로 막지 못한다. 그래서 접근 경로는 셋을 같이 쓴다.
+
+1. 규칙: 위 판별 순서. 프로토콜을 따르는 에이전트가 지킨다.
+2. 길 쪽 안내: 길(예: cloud-fs 서버)이 `ws_access` 선언을 보고 세션에 "CONTEXT.md 를 먼저 읽고 이 길로만 쓴다"를
+   싣는다. 포털이 자동으로 실리지 않는 하네스에서도 진입이 생긴다.
+3. 다른 길 끊기: 그 워크스페이스를 쓰는 세션에 다른 길을 연결하지 않는다. 커넥터와 폴더 연결을 빼거나 하네스의
+   권한 설정으로 막는다. 방법은 각 접근 프로파일의 "다른 길 끊기" 절.
+
+## 지금 있는 프로파일
+
+| id | 프로파일 | 상태 |
+|---|---|---|
+| `cloud-fs` | [[cloud-fs]] | 지원(8.9). 구글 드라이브와 원드라이브를 드라이브 문자로 마운트하는 MCP 서버 |
+
+## 새 접근 경로를 추가할 때
+
+1. `access/<id>.md` 를 만들고 위 능력 키를 모두 채운다. 실측하지 않은 값은 "미실측" 이라고 적는다.
+2. 설치기 두 개의 `<access_profiles>` 블록에 같은 파일을 넣는다(빌드가 대조한다).
+3. CHANGELOG 와 MIGRATE 레지스트리에 한 줄.
+=== FILE: _context-protocol/access/cloud-fs.md ===
+---
+type: document
+access_id: cloud-fs
+title: Access profile - cloud-fs (cloud file-system MCP)
+updated: 2026-12-30
+---
+
+# 접근 프로파일: cloud-fs
+
+cloud-fs(cloud file-system)는 구글 드라이브와 원드라이브를 드라이브 문자(G:, O: ...)에 마운트해 파일 시스템
+명령으로 읽고 쓰게 하는 MCP 서버다. 서버는 https://cloud-fs.proofer.tech/mcp 이고, 로그인은 구글 계정, 드라이브
+권한은 마운트마다 따로 받는다. 마운트 표는 cloud-fs 워크스페이스(개인 `me` 또는 팀)에 묶인다. 같은 문자라도
+워크스페이스가 다르면 다른 마운트다.
+
+## 선언
+
+```yaml
+ws_access: cloud-fs
+ws_access_source: "gdrive:팀 프루퍼"
+```
+
+`ws_access_source` 는 cloud-fs 마운트 원본 문법이다. `gdrive:<공유 드라이브 이름>[/폴더]`, `gdrive:/폴더` 는 내
+드라이브, `onedrive:OneDrive[/폴더]`. 드라이브 문자는 적지 않는다. 생략하면 어느 마운트든 루트에 이 선언이 있으면
+워크스페이스로 본다.
+
+## 능력
+
+| 능력 키 | 값 | 근거 |
+|---|---|---|
+| `tools` | cloud-fs MCP 의 `exec`(posix, cmd, PowerShell 명령줄)와 `fs_*` 기본 연산. 도구 이름 앞부분은 하네스가 붙인 커넥터 이름이다(Claude Code `mcp__cloud-fs__exec`, claude.ai 커스텀 커넥터 `mcp__cloud_file-system_cloud-fs__exec`) | 실측 2026-12-30 |
+| `root_lookup` | `mount` 출력 `<원본> on <문자>: type <서비스> (...)` 에서 `ws_access_source` 와 같은 원본의 문자. 그 문자의 루트가 WS | 실측 2026-12-30 |
+| `lazy_hydration` | no. 서버가 서비스 API 로 읽는다. 빈 결과는 빈 결과다 | 설계 |
+| `path_normalization` | 서버가 NFC 로 저장하고 비교한다 | cloud-fs 스펙 "이름 규칙" |
+| `delete` | 휴지통으로만. 영구 삭제는 없다. `cfs restore` 로 되돌린다 | cloud-fs 스펙 |
+| `private_folders` | 서버가 막는다. 마운트 옵션 `hide_private`(기본 켬)이 `_` 폴더를 목록, 찾기, 검색에서 빼고 열기를 거부한다. GUIDE §3-B 가 이 길에서는 실제 접근 제어가 된다 | 실측 2026-12-30: G:, O: 모두 `_` 폴더가 목록에 없음 |
+| `protocol_cluster` | 읽기는 `cfs ontology [경로]`(exec) 또는 `fs_ontology` 로만. WS 루트를 현재 위치로 두고 `_context-protocol/` 안의 상대 경로를 준다. 일반 경로로는 `Permission denied`. 이 통로는 쓰기를 받지 않는다. 고치기는 아래 "프로토콜 클러스터 유지보수" | 실측 2026-12-30 |
+| `conflict` | 읽은 판과 현재 판이 다르면 원본은 두고 `이름 (1).확장자` 사본으로 쓰고 경고한다. `fs_read` 가 준 판을 `fs_write` 의 `if_version` 에 넘긴다 | cloud-fs 스펙 "쓰기 충돌 처리" |
+| `native_doc_stubs` | 구글 문서, 시트, 슬라이드는 `cfs export` 또는 `fs_export` 로 텍스트를 받는다 | 미실측 |
+| `missing` | cloud-fs 도구가 세션에 없으면 멈추고 "이 워크스페이스는 cloud-fs 로만 읽고 쓴다. cloud-fs 커넥터를 연결해 달라" 고 한 번 알린다 | 설계 |
+
+명령 해석기는 셸이 아니다. `$( )` 같은 명령 치환은 받지 않는다(실측). 한 명령은 240초에 멈추고 그때까지 바꾼 것은 남는다.
+
+## 세션 진입
+
+1. `mount` 로 마운트 표를 본다. `ws_access_source` 와 같은 원본이 붙은 문자가 이 세션의 WS 루트다.
+2. 없으면 그 원본을 마운트한다. `mount -t gdrive "gdrive:팀 프루퍼" G:` 처럼. 서버가 동의 링크를 돌려주면 사용자에게
+   건네고 기다린다. 링크는 15분 유효하고 한 번만 눌러야 한다.
+3. `<문자>:/CONTEXT.md` 를 읽고 따른다. 서버도 같은 안내를 `mount` 출력과 MCP instructions 에 싣는다.
+4. 이후 이 WS 의 일은 모두 cloud-fs 로 한다. GUIDE §5 의 `host_file_tool`, 백엔드 `connector`, 동기화 폴더는 이 WS 에
+   쓰지 않는다.
+
+팀 워크스페이스에 마운트한 경우 `cfs ws use <팀>` 이나 `exec` 의 `workspace` 입력으로 그 워크스페이스를 고른 뒤 1 부터 한다.
+팀원은 각자 자기 계정으로 처음 접근할 때 한 번 동의한다.
+
+## 꺼지는 코어 규칙
+
+이 길에서는 다음 규칙이 이 WS 에 대해 꺼진다. 하네스와 백엔드 프로파일이 켜 두었어도 그렇다.
+
+- GUIDE §4.1, §4.2 하이드레이션 대응과 "샌드박스 셸의 빈 결과는 증거가 아니다"
+- GUIDE §4.4 NFC/NFD 직접 처리
+- GUIDE §4.5 마운트 삭제 불가 우회(`proxy_mount`)
+- GUIDE §5 호스트 측 도구 강제
+
+## 프로토콜 클러스터 유지보수
+
+cloud-fs 는 `_context-protocol/` 쓰기를 받지 않는다. 그래서 SETUP, MIGRATE 처럼 프로토콜 파일을 고치는 일만은 이 길의
+예외다. 사용자가 설치나 마이그레이션을 시킨 세션에서, 하네스의 `host_file_tool` 이나 백엔드 커넥터로
+`_context-protocol/` 안만 고친다. 그 밖의 WS 파일(CONTEXT.md, 포털, memory 등)은 그 세션에서도 cloud-fs 로 쓴다.
+
+## 다른 길 끊기
+
+규칙만으로는 다른 도구로 가는 것을 막지 못한다. 이 WS 를 쓰는 세션에서 다른 길을 연결하지 않는다.
+
+- Claude 프로젝트, claude.ai: 그 프로젝트에서 Google Drive 커넥터처럼 같은 저장소에 닿는 커넥터를 끄고, 스레드에
+  WS 폴더를 연결하지 않는다.
+- Claude Code: `.claude/settings.json` 의 `permissions.deny` 에 동기화 폴더 경로의 `Read`, `Edit`, `Write` 와 같은 저장소의
+  커넥터 도구를 넣는다.
+- Cowork: WS 폴더를 연결하지 않고 cloud-fs 커넥터만 쓴다.
+
+## 남은 실측
+
+- `native_doc_stubs`: 구글 문서 내보내기
+- `ws_access_source` 판별이 원드라이브 마운트에서도 맞는지
+- 팀 워크스페이스에 마운트한 WS 에서 서버 안내가 뜨는지
+</access_profiles>
 
 <auto_memory_router>
 # ⚠️ Router only - this auto-memory is NOT the SoT
@@ -3474,7 +3665,12 @@ updated: YYYY-MM-DD
 > Prereq: an agent harness that can read and write the workspace folder. The
 > tool that does host-side file work is a harness capability (§0-B); on Claude
 > Cowork it is the Desktop Commander (DC) MCP plugin.
-> Guide version: 8.8 (8.8 lets a harness declare roles and adds a tenth
+> Guide version: 8.9 (8.9 adds a third axis beside backend and harness, the
+> access route: a workspace that declares `ws_access` in CONTEXT.md (today
+> `cloud-fs`, an MCP server that mounts Google Drive and OneDrive as drive
+> letters) is read and written only through that route, and the harness's
+> host file tool and the backend's connector are not used for it, §0-C, §5.
+> 8.8 lets a harness declare roles and adds a tenth
 > capability `ws_reach`: how each role reaches WS for reading and for writing
 > (direct, connector, delegated, none). A role that cannot open WS reads it
 > through the backend's connector or delegates to one that can, and a delegated
@@ -3631,6 +3827,45 @@ writing, and per backend when that differs: `direct` (the host file tool),
 
 A rule that depends on a harness capability names it inline the same way, like
 "(proxy_mount: yes)".
+
+## 0-C. Access route (8.9)
+
+The backend says where the bytes live and the harness says which runtime does
+the work. Neither says by which road the agent reaches the workspace, and the
+same gdrive workspace can be reached three ways: the synced folder through the
+`host_file_tool`, the backend's connector, or a server that exposes the drive
+itself as a filesystem. The road decides most of the pitfalls in §4 (hydration,
+path normalization, delete), so it gets its own axis.
+
+A workspace opts in with two keys in `CONTEXT.md` frontmatter, chosen by the
+user and never inferred:
+
+- `ws_access`: the access profile id. Today only `cloud-fs`.
+- `ws_access_source`: the profile's own name for the source (for cloud-fs the
+  mount source, like `gdrive:팀 프루퍼`). Never a value that changes per session,
+  such as a drive letter.
+
+With no `ws_access` the workspace behaves exactly as in 8.8.
+
+Session obligation, after the harness (§0-B) and the backend (§0-A):
+
+1. If `ws_access` is set, read `_context-protocol/access/<ws_access>.md`, and
+   only that one. Find the workspace root the way its "session entry" says.
+2. For the rest of the session, every read, write, search, move and delete in
+   this workspace goes through that route. The harness's `host_file_tool`, the
+   backend's `connector` and direct access to the synced folder are not used for
+   it. Other workspaces and work outside the workspace are unaffected.
+3. Where the access profile and a backend or harness profile declare the same
+   capability, the access profile wins for this workspace.
+4. If the route's tools are missing from the session, do not fall back to
+   another road. Stop and say once what is needed.
+
+The protocol cannot stop an agent from using another tool. Enforcement is three
+layers together: this rule; the route announcing the declaration to the session
+itself (cloud-fs puts "read CONTEXT.md first, use cloud-fs only" into its mount
+output and MCP instructions); and leaving the other roads unconnected in the
+sessions that use this workspace. The contract and the capability keys are in
+`_context-protocol/access/access-route.md`.
 
 ## 1. Mental model: two kinds of truth
 
@@ -3982,6 +4217,10 @@ Its 0.8.x Linux wheels bundle an old freetype that fails to import
 to get around it. Do not debug that by hand.
 
 ## 5. Tool rule: host-side file work goes through the harness's file tool
+
+(ws_access set) In a workspace that declares an access route (§0-C), this
+section does not apply to that workspace: its work goes through the route's
+tools, and the access profile says which of the reasons below still hold.
 
 All local (host) work goes through the tool the harness profile names as
 `host_file_tool` (§0-B). On Claude Cowork that is Desktop Commander (DC). On a

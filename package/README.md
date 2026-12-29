@@ -2,7 +2,7 @@
 type: readme
 ---
 
-# context-protocol 8.8 - 설치 패키지
+# context-protocol 8.9 - 설치 패키지
 
 Agent: read this file first, then follow "설치 순서" below. The installers are
 self-contained; do not improvise a workflow of your own.
@@ -16,7 +16,7 @@ Cursor, Google Antigravity, Grok Build 가 같은 폴더를 같은 규칙으로 
 루트의 `CONTEXT.md` 한 곳에 살고, `AGENTS.md` 와 `CLAUDE.md` 는 각 도구가 스스로
 읽는 입구로서 `CONTEXT.md` 를 가리키기만 한다.
 
-- 버전: 8.8
+- 버전: 8.9
 - 필요한 것: 작업 폴더 한 곳. 여러 PC 에서 같이 쓰려면 클라우드 동기화 폴더,
   이 PC 에서만 쓸 것이면 로컬 디렉토리 (또는 공개/비공개 두 곳)
 - 설치를 돌리는 도구: 폴더에 파일을 쓸 수 있는 에이전트면 된다. 파일을 첨부만 하는

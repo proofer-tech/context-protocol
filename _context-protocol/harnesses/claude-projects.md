@@ -2,7 +2,7 @@
 type: document
 harness_id: claude-projects
 title: Harness profile - Claude projects (coordinator + threads)
-updated: 2026-12-05
+updated: 2026-12-30
 ---
 
 # 하네스 프로파일: Claude 프로젝트
@@ -29,6 +29,7 @@ claude.ai 의 프로젝트. 사용자와 대화하는 코디네이터(프로젝�
 | 능력 키 | 값 | 근거 |
 |---|---|---|
 | `ws_reach` | read: gdrive 백엔드 WS 는 connector(Google Drive 커넥터), 그 밖의 백엔드는 delegated. write: delegated | 실측(2026-12-05): 코디네이터와 스레드가 각각 Drive 커넥터로 팀 WS 루트 CONTEXT.md 를 검색하고 본문을 읽었다. 권한은 canEdit false. 코디네이터 진술: 기기 도구(device_bash, DC) 없음, OneDrive WS 는 커넥터로 닿지 않음 |
+| `ws_reach` (ws_access: cloud-fs, 8.9) | read: direct, write: direct. cloud-fs 커넥터로 WS 를 직접 읽고 쓴다. 백엔드가 gdrive 든 onedrive 든 같다. 이때 위 행 대신 이 행을 쓰고 Google Drive 커넥터는 이 WS 에 쓰지 않는다(GUIDE §0-C) | 실측(2026-12-30): 코디네이터와 스레드가 cloud-fs 커스텀 커넥터로 팀 WS(G:)와 OneDrive WS(O:)를 읽고, 스레드가 팀 WS 에 썼다 |
 | `ws_reach.via` | 새 스레드 시작. 프로젝트에서 승인된 WS 폴더를 지정하고, 지시에 "CONTEXT.md 부터" 와 할 일만 담는다. 어디에 둘지, 어떻게 분류할지는 넣지 않는다 | 실측(스레드가 그렇게 시작됐다). 폴더가 붙는 조건은 미확인 |
 | `host_file_tool` | none | |
 | `proxy_mount` | 해당 없음 | |
@@ -47,6 +48,8 @@ claude.ai 의 프로젝트. 사용자와 대화하는 코디네이터(프로젝�
 | `ask_tool` | 결정 카드(`request_decision`). AskUserQuestion 없음 | 실측(도구 목록) |
 | `deliver_file` | WS 개념 폴더에 쓰고 `computer://` 링크. 링크는 그 폴더가 스레드에 연결돼 있어야 열린다. 채팅 첨부는 `/mnt/project-files/` 를 거친다 | 실측 |
 | `agent_memory` | 프로젝트 메모리 | 문서 |
+
+WS 가 `ws_access: cloud-fs` 를 선언했으면(GUIDE §0-C) 스레드도 그 WS 에는 `host_file_tool` 대신 cloud-fs 커넥터를 쓴다.
 
 Remote Control 세션은 역할이 아니다. 사용자 기기의 Claude Code 이므로 [[claude-code]] 프로파일을 쓴다.
 
@@ -76,6 +79,12 @@ Workspace root: <WS>
 3. Coordinator: if this workspace is on Google Drive, read CONTEXT.md and the memory router through the Google Drive connector at session start, and answer workspace questions (the user's own work, status, past decisions, scheduled-job results) from the workspace files. Do not open anything under a folder whose name starts with "_" (except _context-protocol). For writes, host-side search, or a workspace the connector cannot reach, start a thread with folder access to the workspace root. Until the workspace is checked, say you have not checked yet; never say something does not exist, and do not go to mail or other connectors first. Volatile live facts that the workspace does not own go to their live source directly.
 4. Thread: read CONTEXT.md and follow it before any other work. The coordinator's note says what to do; where to put things and how to classify them come from CONTEXT.md. If the note conflicts with the workspace canon, follow the canon and report the difference. If you cannot reach the workspace, request the folder once, then report that you could not reach it.
 5. Recording: durable facts go into the workspace through a thread, never into project memory. Coordinator answers end with "기록: 위임 (<thread>)" when a fact was handed to a thread.
+```
+
+선택 블록(워크스페이스가 `ws_access: cloud-fs` 일 때, 8.9). 기본 블록 3, 4 의 읽는 길을 바꾼다
+
+```
+This workspace declares ws_access: cloud-fs. Every session reads and writes it only through the cloud-fs connector (profile <WS>/_context-protocol/access/cloud-fs.md, read it with `cfs ontology access/cloud-fs.md`). Do not use the Google Drive connector, Desktop Commander or a connected folder for it. If the cloud-fs connector is missing, stop and say so.
 ```
 
 선택 블록(워크스페이스가 둘 이상일 때)
