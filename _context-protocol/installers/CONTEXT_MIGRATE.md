@@ -2585,7 +2585,7 @@ ws_access_source: "gdrive:팀 프루퍼"
 ```
 
 `ws_access_source` 는 cloud-fs 마운트 원본 문법이다. `gdrive:<공유 드라이브 이름>[/폴더]`, `gdrive:/폴더` 는 내
-드라이브, `onedrive:OneDrive[/폴더]`. 드라이브 문자는 적지 않는다. 생략하면 어느 마운트든 루트에 이 선언이 있으면
+드라이브, `onedrive:/[폴더]` 는 개인 원드라이브(`onedrive:OneDrive` 라고 쓰면 OneDrive 라는 SharePoint 라이브러리로 읽혀 실패한다), `onedrive:<사이트>[/라이브러리]` 는 SharePoint. 드라이브 문자는 적지 않는다. 생략하면 어느 마운트든 루트에 이 선언이 있으면
 워크스페이스로 본다.
 
 ## 능력
